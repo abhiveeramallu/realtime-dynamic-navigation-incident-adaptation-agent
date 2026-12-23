@@ -1,0 +1,69 @@
+{
+  "graph_version": "e345a087f5a0452ca1ea4b2be51d8072",
+  "trips": [
+    {
+      "origin": "Hollywood",
+      "destination": "Los Angeles General Medical Center",
+      "mode": "distance",
+      "edges": 48,
+      "distance_m": 13162.072908575132,
+      "seconds": 690.9570946838151,
+      "snap_m": [
+        1.9184549066713035,
+        154.46848176773292
+      ],
+      "monitored": 10,
+      "reference_cost": 13162.072908575132,
+      "coordinates": 303,
+      "visited": 14676
+    },
+    {
+      "origin": "Hollywood",
+      "destination": "Los Angeles General Medical Center",
+      "mode": "fastest",
+      "edges": 54,
+      "distance_m": 13326.973068033243,
+      "seconds": 678.7517317769336,
+      "snap_m": [
+        1.9184549066713035,
+        154.46848176773292
+      ],
+      "monitored": 10,
+      "reference_cost": 678.7517317769336,
+      "coordinates": 328,
+      "visited": 11123
+    },
+    {
+      "origin": "Studio City",
+      "destination": "Glendale Memorial Hospital",
+      "mode": "distance",
+      "edges": 97,
+      "distance_m": 15645.835927070995,
+      "seconds": 1025.8745725464132,
+      "snap_m": [
+        32.47041519498024,
+        29.969559071411584
+      ],
+      "monitored": 5,
+      "reference_cost": 15645.835927070995,
+      "coordinates": 576,
+      "visited": 17428
+    },
+    {
+      "origin": "Studio City",
+      "destination": "Glendale Memorial Hospital",
+      "mode": "fastest",
+      "edges": 54,
+      "distance_m": 16153.666231335816,
+      "seconds": 714.843837682419,
+      "snap_m": [
+        32.47041519498024,
+        29.969559071411584
+      ],
+      "monitored": 8,
+      "reference_cost": 714.843837682419,
+      "coordinates": 475,
+      "visited": 12944
+    }
+  ]
+}

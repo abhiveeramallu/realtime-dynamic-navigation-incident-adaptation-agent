@@ -10,13 +10,13 @@ import type { Point, Trace } from './types'
 // Isolate the Leaflet canvas in jsdom. Exercise the real planner, HTTP client and playback controls.
 vi.mock('./maps/NavigationMap', () => ({
   NavigationMap: ({ onPick }: { onPick?: (p: Point) => void }) => (
-    <button onClick={() => onPick?.({ lat: 12.92, lon: 79.13 })}>Pick point</button>
+    <button onClick={() => onPick?.({ lat: 34.098, lon: -118.3295 })}>Pick point</button>
   ),
   LayerOptions: () => null,
 }))
 
-const a = { lat: 12.92, lon: 79.13 }
-const b = { lat: 12.94, lon: 79.14 }
+const a = { lat: 34.098, lon: -118.3295 }
+const b = { lat: 34.0594, lon: -118.2092 }
 const selection = (p: Point) => ({
   original: p,
   snapped: p,
@@ -57,7 +57,7 @@ function mockNetwork() {
     const body = init.body && JSON.parse(String(init.body))
     const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status })
     if (url.endsWith('metadata')) return json({ region: 'Test', node_count: 2, edge_count: 1 })
-    if (url.endsWith('places')) return json([{ ...b, name: 'Vellore Fort', kind: 'fort' }])
+    if (url.endsWith('places')) return json([{ ...b, name: 'LA General Hospital', kind: 'fort' }])
     if (url.endsWith('map.geojson')) return json({ features: [] })
     if (url.endsWith('snap'))
       return body.lat === 0 ? json({ detail: 'Too far from the network' }, 422) : json(selection(body))
@@ -77,11 +77,11 @@ afterEach(() => {
 
 describe('selection and routing', () => {
   it('validates inputs and converts GeoJSON once for Leaflet', () => {
-    expect(parseCoordinates('12.92, 79.13')).toEqual(a)
+    expect(parseCoordinates('34.098, -118.3295')).toEqual(a)
     expect(parseCoordinates('91, 2')).toBeNull()
     expect(parseCoordinates('10, -181')).toBeNull()
-    expect(parseCoordinates('Vellore')).toBeNull()
-    expect(latLng([79.13, 12.92])).toEqual([12.92, 79.13])
+    expect(parseCoordinates('LA General')).toBeNull()
+    expect(latLng([-118.3295, 34.098])).toEqual([34.098, -118.3295])
   })
   it('snaps a click and a searched place, calculates, visualizes and clears', async () => {
     const fetchMock = mockNetwork()
@@ -89,8 +89,8 @@ describe('selection and routing', () => {
     render(<App />)
     await user.click(await screen.findByText('Pick point'))
     await screen.findByText('Snapped 0.0 m')
-    await user.type(screen.getByLabelText('Destination'), 'Vellore')
-    await user.click(await screen.findByText('Vellore Fort'))
+    await user.type(screen.getByLabelText('Destination'), 'LA General')
+    await user.click(await screen.findByText('LA General Hospital'))
     await user.click(screen.getByText('Fastest'))
     await user.click(screen.getByText('Calculate Route'))
     await screen.findByText('1.23 km')
@@ -115,7 +115,7 @@ describe('selection and routing', () => {
     const input = await screen.findByLabelText('Origin')
     await user.type(input, '0, 0{Enter}')
     expect((await screen.findByRole('alert')).textContent).toContain('Too far')
-    await user.type(input, '12.92, 79.13{Enter}')
+    await user.type(input, '34.098, -118.3295{Enter}')
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
     expect(screen.getByText('Snapped 0.0 m')).toBeTruthy()
   })

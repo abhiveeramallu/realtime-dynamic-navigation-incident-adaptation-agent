@@ -1,0 +1,32 @@
+{
+  "dataset": "METR-LA",
+  "sensors": 207,
+  "timestamps": 34272,
+  "start": "2012-03-01T00:00:00",
+  "end": "2012-06-27T23:55:00",
+  "interval_minutes": 5,
+  "units": "mph",
+  "kmh_per_mph": 1.609344,
+  "timezone": "America/Los_Angeles",
+  "source_clock": "naive wall time, Los Angeles inferred from spring DST gap",
+  "nonexistent_rows": 12,
+  "duplicates": 0,
+  "chronological": true,
+  "nulls": 0,
+  "zero_speeds": 575302,
+  "invalid_speeds": 0,
+  "missing": 575302,
+  "observed": 6519002,
+  "missing_fraction": 0.08109350825676487,
+  "all_missing_rows": 2148,
+  "minimum_observed_mph": 0.3333333333333333,
+  "maximum_mph": 70.0,
+  "adjacency_shape": [
+    207,
+    207
+  ],
+  "order_verified": true,
+  "weighted_relationships": 1722,
+  "coordinates_valid": true,
+  "unique_locations": 207
+}

@@ -1,16 +1,17 @@
 {
-  "region": "Vellore, Tamil Nadu, India",
+  "region": "Los Angeles, California",
   "bbox": [
-    79.098,
-    12.885,
-    79.176,
-    12.986
+    -118.54981188147805,
+    34.032200691781114,
+    -118.16988931771466,
+    34.232458593678615
   ],
-  "source": "OpenStreetMap contributors via Overpass / OSMnx",
-  "download_date": "2026-12-23T16:49:50.128069+00:00",
-  "osm_timestamp": "2026-12-23T16:48:39Z",
-  "graph_version": "8e7727e3166a4c0e80f48b75ea518507",
-  "node_count": 7055,
-  "edge_count": 18434,
+  "source": "OpenStreetMap contributors via BBBike + Overpass / OSMnx",
+  "download_date": "2026-12-23T17:36:00.247616+00:00",
+  "osm_timestamp": "2026-12-19T00:00:00Z",
+  "extracted_at": "2026-12-23T17:38:29.769686+00:00",
+  "graph_version": "e345a087f5a0452ca1ea4b2be51d8072",
+  "node_count": 25790,
+  "edge_count": 70131,
   "max_snap_m": 400.0
 }

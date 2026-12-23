@@ -27,11 +27,7 @@ export function LocationField({ side, selection, active, places, choose, pick }:
   const point = query && parseCoordinates(query)
   const term = query?.trim().toLowerCase() ?? ''
   const matches = places
-    .filter(
-      (p) =>
-        p.name.toLowerCase().includes(term) ||
-        (term === 'cmc' && p.name.includes('Christian Medical College')),
-    )
+    .filter((p) => p.name.toLowerCase().includes(term))
     .sort((a, b) => +b.name.toLowerCase().startsWith(term) - +a.name.toLowerCase().startsWith(term))
     .slice(0, 6)
   const commit = (p: Point, name: string) => {

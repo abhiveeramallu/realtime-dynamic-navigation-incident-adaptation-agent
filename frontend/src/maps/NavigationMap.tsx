@@ -12,7 +12,8 @@ import {
 } from 'react-leaflet'
 import { ChevronDown, Focus, Layers3, Minus, Plus, Scan } from 'lucide-react'
 import { localTiles } from './LocalTiles'
-import { coordinates, latLng } from '../services/api'
+import { SensorOverlay, type SensorMapProps } from './SensorOverlay'
+import { api, coordinates, latLng } from '../services/api'
 import { GraphOverlay } from './GraphOverlay'
 import { TraceOverlay } from './TraceOverlay'
 import type {
@@ -45,15 +46,18 @@ export const layerNames: Record<keyof Layers, string> = {
   arrows: 'Directed edges',
   labels: 'Distance labels',
   route: 'Selected route',
+  sensors: 'Traffic sensors',
+  connections: 'Sensor connections',
+  monitored: 'Monitored edges',
   tiles: 'Online street map',
 }
 const tileURL = import.meta.env.VITE_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const attribution = import.meta.env.VITE_TILE_ATTRIBUTION || ''
 
-type Props = {
+type Props = SensorMapProps & {
+  overviewVersion: number
   metadata: Metadata
   places: Place[]
-  basemap: MapData
   route?: Route
   focus?: Edge
   origin?: Selection
@@ -67,15 +71,44 @@ type Props = {
   explorer: boolean
 }
 
-function LocalLayer({ data, places }: { data: MapData; places: Place[] }) {
+function LocalLayer({ places }: { places: Place[] }) {
   const map = useMap()
+  const [error, setError] = useState(false)
   useEffect(() => {
-    const tiles = localTiles(data, places).addTo(map)
-    return () => {
-      tiles.remove()
+    let abort = new AbortController()
+    let tiles: L.GridLayer | undefined
+    async function update() {
+      abort.abort()
+      const request = new AbortController()
+      abort = request
+      const bounds = map.getBounds().pad(0.08)
+      try {
+        const data = await api<MapData>(
+          '/network/map.geojson?bbox=' + bounds.toBBoxString() + '&zoom=' + Math.round(map.getZoom()),
+          undefined,
+          request.signal,
+        )
+        if (request.signal.aborted) return
+        const next = localTiles(
+          data,
+          places.filter((p) => p.kind !== 'road' && bounds.contains([p.lat, p.lon])),
+        ).addTo(map)
+        tiles?.remove()
+        tiles = next
+        setError(false)
+      } catch {
+        if (!request.signal.aborted) setError(true)
+      }
     }
-  }, [map, data, places])
-  return null
+    map.on('moveend', update)
+    void update()
+    return () => {
+      abort.abort()
+      map.off('moveend', update)
+      tiles?.remove()
+    }
+  }, [map, places])
+  return error ? <div className="map-notice">Map unavailable. Move the map to retry.</div> : null
 }
 
 function Endpoint({ selection, side }: { selection: Selection; side: Side }) {
@@ -141,7 +174,9 @@ function MapContent(p: Props) {
   const [w, s, e, n] = p.metadata.bbox
   const region = L.latLngBounds([s, w], [n, e])
   const fit = () => {
-    if (focus) map.fitBounds(focus.geometry.coordinates.map(latLng), { padding: [75, 75], maxZoom: 18 })
+    if (p.sensorView) map.fitBounds(region, { padding: [18, 18], animate: false })
+    else if (focus)
+      map.fitBounds(focus.geometry.coordinates.map(latLng), { padding: [75, 75], maxZoom: 18 })
     else if (trace)
       map.fitBounds(Object.values(trace.positions).map(latLng), { padding: [44, 52], maxZoom: 16 })
     else if (route)
@@ -158,14 +193,16 @@ function MapContent(p: Props) {
     return () => observer.disconnect()
   }, [map])
   useEffect(() => {
-    if (trace || focus || route) fit()
+    if (p.sensorView && p.selected) return
+    if (trace || focus || route || p.sensorView) fit()
     else if (!p.origin && !p.destination) map.fitBounds(region, { padding: [12, 12] })
-  }, [map, route, focus, trace])
+  }, [map, route, focus, trace, p.sensorView, p.overviewVersion, p.selected])
   useEffect(() => {
     if (p.explorer && map.getZoom() < 15) map.setZoom(15)
     showMenu(false)
   }, [map, p.explorer])
   useEffect(() => {
+    if (p.sensorView) return
     if (!route && p.origin && p.destination) {
       const points = [p.origin, p.destination].map((v) => [v.point.lat, v.point.lon] as XY)
       if (points.some((point) => !map.getBounds().contains(point)))
@@ -183,7 +220,7 @@ function MapContent(p: Props) {
       {layers.tiles ? (
         <TileLayer url={tileURL} attribution={attribution} maxZoom={19} />
       ) : (
-        <LocalLayer data={p.basemap} places={p.places} />
+        <LocalLayer places={p.places} />
       )}
       <ScaleControl imperial={false} />
       <GraphOverlay layers={layers} notify={setNotice} />
@@ -232,8 +269,27 @@ function MapContent(p: Props) {
           interactive={false}
         />
       )}
-      {p.origin && <Endpoint side="origin" selection={p.origin} />}
-      {p.destination && <Endpoint side="destination" selection={p.destination} />}
+      {(layers.sensors || layers.monitored || layers.connections) && <SensorOverlay {...p} />}
+      {p.sensorView && !p.selected && (
+        <div className="map-key sensor-key">
+          <span>
+            <i className="dot" style={{ background: '#2dd4bf' }} />
+            Matched
+          </span>
+          <span>
+            <i className="dot amber" />
+            Ambiguous
+          </span>
+          <span>
+            <i className="dot red" />
+            Unresolved
+          </span>
+        </div>
+      )}
+      {p.origin && (!p.sensorView || layers.route) && <Endpoint side="origin" selection={p.origin} />}
+      {p.destination && (!p.sensorView || layers.route) && (
+        <Endpoint side="destination" selection={p.destination} />
+      )}
       {!p.explorer && (
         <div ref={stop} className="map-tools">
           <button className="map-btn layers-btn" onClick={() => showMenu(!menu)}>
@@ -265,7 +321,7 @@ function MapContent(p: Props) {
         <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
         {layers.tiles && attribution && <> · {attribution}</>}
       </div>
-      {!trace && !p.explorer && (
+      {!trace && !p.explorer && !p.sensorView && (
         <div className="map-key" ref={stop}>
           <span>
             <i className="dot blue" />
@@ -296,8 +352,8 @@ export function NavigationMap(props: Props) {
     >
       <MapContainer
         center={[(s + n) / 2, (e + w) / 2]}
-        zoom={14}
-        minZoom={12}
+        zoom={11}
+        minZoom={9}
         maxZoom={19}
         zoomSnap={0.25}
         zoomControl={false}

@@ -1,0 +1,36 @@
+<osm version="0.6">
+  <note>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</note>
+  <meta osm_base="2026-12-23T17:34:16Z" />
+  <node id="295421038" lat="34.1731263" lon="-118.5358161" />
+  <node id="295421041" lat="34.1729275" lon="-118.5347260" />
+  <node id="295421044" lat="34.1723239" lon="-118.5331124" />
+  <node id="295421045" lat="34.1720682" lon="-118.5325202" />
+  <node id="295421672" lat="34.1730411" lon="-118.5352668" />
+  <node id="295421674" lat="34.1726150" lon="-118.5337905" />
+  <node id="295426290" lat="34.1728068" lon="-118.5343226" />
+  <way id="26960094">
+    <nd ref="295421038" />
+    <nd ref="295421672" />
+    <nd ref="295421041" />
+    <nd ref="295426290" />
+    <nd ref="295421674" />
+    <nd ref="295421044" />
+    <nd ref="295421045" />
+    <tag k="NHS" v="STRAHNET" />
+    <tag k="bicycle" v="no" />
+    <tag k="hgv" v="designated" />
+    <tag k="hgv:national_network" v="yes" />
+    <tag k="highway" v="motorway" />
+    <tag k="lanes" v="5" />
+    <tag k="lit" v="no" />
+    <tag k="maxspeed" v="65 mph" />
+    <tag k="maxspeed:hgv" v="55 mph" />
+    <tag k="maxspeed:towing" v="55 mph" />
+    <tag k="name" v="Ventura Freeway" />
+    <tag k="oneway" v="yes" />
+    <tag k="ref" v="US 101" />
+    <tag k="sidewalk:both" v="no" />
+    <tag k="source:hgv:national_network" v="Title 23: Highways Part 658 http://ecfr.gpoaccess.gov/cgi/t/text/text-idx?c=ecfr&amp;rgn=div5&amp;view=text&amp;node=23:1.0.1.7.33&amp;idno=23" />
+    <tag k="surface" v="asphalt" />
+  </way>
+</osm>

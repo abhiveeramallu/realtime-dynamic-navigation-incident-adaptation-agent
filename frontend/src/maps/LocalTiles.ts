@@ -67,10 +67,10 @@ function prepare(data: MapData, places: Place[], z: number) {
       if (angle > Math.PI / 2 || angle < -Math.PI / 2) angle += Math.PI
       const point = a.add(b).divideBy(2)
       if (p.kind === 'river' && p.name && since > 220) {
-        candidates.push({ point, text: p.name + ' River', type: 'water', rank: 3, angle })
+        candidates.push({ point, text: p.name, type: 'water', rank: 3, angle })
         since = 0
-      } else if (p.ref && /^(NH|SH)\d/.test(p.ref) && since > 43) {
-        candidates.push({ point, text: p.ref, type: 'shield', rank: 4, angle: 0 })
+      } else if (p.ref && /^(I|US|CA) ?\d/.test(p.ref) && since > 43) {
+        candidates.push({ point, text: p.ref.split(';')[0], type: 'shield', rank: 4, angle: 0 })
         since = 0
       } else if (
         p.kind !== 'river' &&
@@ -133,10 +133,10 @@ function drawLabel(c: CanvasRenderingContext2D, l: Label, z: number) {
   if (l.type === 'shield') {
     c.beginPath()
     c.roundRect(-17, -8, 34, 16, 4)
-    c.fillStyle = l.text.startsWith('NH') ? '#755627' : '#385679'
+    c.fillStyle = l.text.startsWith('I ') ? '#755627' : '#385679'
     c.fill()
     c.lineWidth = 1
-    c.strokeStyle = l.text.startsWith('NH') ? '#bd975e' : '#6482a5'
+    c.strokeStyle = l.text.startsWith('I ') ? '#bd975e' : '#6482a5'
     c.stroke()
     c.fillStyle = '#fff1ce'
     c.font = 'bold 9px "Inter Variable",sans-serif'

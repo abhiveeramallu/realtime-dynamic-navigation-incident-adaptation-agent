@@ -1,0 +1,59 @@
+{
+  "source": "https://download.bbbike.org/osm/bbbike/LosAngeles/LosAngeles.osm.pbf",
+  "extent": [
+    -118.5,
+    33.7,
+    -118.0,
+    34.2
+  ],
+  "sha256": "955c319d78bd46b57f2fd47560a6c450b4567bb5349333f3a587c8915250a0e7",
+  "bytes": 214707468,
+  "download_date": "2026-12-23T17:36:00.247616+00:00",
+  "osm_timestamp": "2026-12-19T00:00:00Z",
+  "extract_extent": "(-118.5000000/33.7000000 -118.0000000/34.2000000)",
+  "supplements": [
+    {
+      "file": "west.osm",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:xml][timeout:150];(way[highway](34.103,-118.553,34.219,-118.497);way[leisure=park](34.103,-118.553,34.219,-118.497);way[natural=water](34.103,-118.553,34.219,-118.497);node[place][name](34.103,-118.553,34.219,-118.497););(._;>;);out;",
+      "ways": 8352,
+      "sha256": "4f32abdc46e063bdfbf3d1a51045dd587945e2bda51fcca199797b347bb053f8",
+      "timestamp": "2026-12-23T17:34:16Z",
+      "download_date": "2026-12-23T17:35:30.094042+00:00"
+    },
+    {
+      "file": "northwest.osm",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:xml][timeout:150];(way[highway](34.197,-118.503,34.235,-118.39);way[leisure=park](34.197,-118.503,34.235,-118.39);way[natural=water](34.197,-118.503,34.235,-118.39);node[place][name](34.197,-118.503,34.235,-118.39););(._;>;);out;",
+      "ways": 9429,
+      "sha256": "7fcdfdbd8315de1610abc4f782327fbdb234d62c12768e08adf7ff9b36604707",
+      "timestamp": "2026-12-23T17:34:16Z",
+      "download_date": "2026-12-23T17:35:57.174923+00:00"
+    },
+    {
+      "file": "northcentral.osm",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:xml][timeout:120];way[highway](34.197,-118.392,34.235,-118.28);(._;>;);out;",
+      "ways": 4486,
+      "sha256": "54047ff6b09ad70fc0faf2b15988b47e238cb2cd400cfe10b8dcca3b2b35a31e",
+      "timestamp": "2026-12-23T17:35:16Z",
+      "download_date": "2026-12-23T17:36:22.816033+00:00"
+    },
+    {
+      "file": "northeast.osm",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:xml][timeout:120];way[highway](34.197,-118.282,34.235,-118.169);(._;>;);out;",
+      "ways": 5639,
+      "sha256": "82dc4d54c8ee47f9e4fe93649c13f6f6c782ef237c98d40fa5ff3d80f02b860d",
+      "timestamp": "2026-12-23T17:35:16Z",
+      "download_date": "2026-12-23T17:36:33.578304+00:00"
+    }
+  ],
+  "bbox": [
+    -118.54981188147805,
+    34.032200691781114,
+    -118.16988931771466,
+    34.232458593678615
+  ],
+  "graph_version": "e345a087f5a0452ca1ea4b2be51d8072"
+}

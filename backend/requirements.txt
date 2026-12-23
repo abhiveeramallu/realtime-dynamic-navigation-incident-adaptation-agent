@@ -10,3 +10,7 @@ scikit-learn>=1.5,<2
 httpx>=0.28,<1
 httpx2>=2.18,<3
 pytest>=8.3,<10
+pandas>=2.2,<4
+numpy>=2.0,<3
+osmium>=4.2,<5
+pyproj>=3.6,<4

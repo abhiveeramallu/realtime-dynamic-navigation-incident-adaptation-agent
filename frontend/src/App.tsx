@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  RadioTower,
   ArrowDownUp,
   Boxes,
   ChevronLeft,
@@ -23,7 +24,10 @@ import {
 import type {
   Edge,
   Layers,
-  MapData,
+  TrafficNetwork,
+  Sensor,
+  Coverage,
+  Results,
   Metadata,
   Mode,
   Page,
@@ -38,6 +42,8 @@ import { api, calculate, coordinates, snap, trace } from './services/api'
 import { LayerOptions, NavigationMap } from './maps/NavigationMap'
 import { LocationField } from './components/LocationField'
 import { Summary } from './components/Summary'
+import { History } from './components/History'
+import { Sensors } from './pages/Sensors'
 import { Visualizer } from './pages/Visualizer'
 import { Information } from './pages/Information'
 
@@ -45,10 +51,14 @@ const pages = [
   ['Overview', LayoutDashboard],
   ['Live Navigation', Navigation],
   ['Road Network Explorer', Network],
+  ['Traffic Sensor Explorer', RadioTower],
   ['Algorithm Visualizer', Activity],
   ['System Architecture', Boxes],
 ] as const
 const defaults: Layers = {
+  sensors: false,
+  connections: false,
+  monitored: false,
   roads: false,
   junctions: false,
   arrows: false,
@@ -57,7 +67,7 @@ const defaults: Layers = {
   tiles: false,
 }
 type Pair = Partial<Record<Side, Selection>>
-type Network = { metadata: Metadata; places: Place[]; basemap: MapData }
+type Network = { metadata: Metadata; places: Place[] }
 const errorText = (e: unknown) =>
   e instanceof Error ? e.message : 'Could not reach the routing backend.'
 
@@ -93,9 +103,14 @@ export default function App() {
   const [active, activate] = useState<Side>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
+  const [traffic, setTraffic] = useState<TrafficNetwork>()
+  const [trafficError, setTrafficError] = useState('')
+  const [overviewVersion, resetOverview] = useState(0)
+  const [selectedSensor, setSelected] = useState<Sensor>()
   const [retry, reload] = useState(0)
   const revision = useRef(0)
   const planner = page === 'Live Navigation',
+    sensorView = page === 'Traffic Sensor Explorer',
     explorer = page === 'Road Network Explorer',
     visual = page === 'Algorithm Visualizer'
   const meta = network?.metadata
@@ -140,17 +155,20 @@ export default function App() {
     const load = <T,>(path: string) => api<T>('/network/' + path, undefined, abort.signal)
     setError('')
     setBusy(true)
-    Promise.all([load<Metadata>('metadata'), load<Place[]>('places'), load<MapData>('map.geojson')])
-      .then(([metadata, places, basemap]) => {
+    Promise.all([load<Metadata>('metadata'), load<Place[]>('places')])
+      .then(([metadata, places]) => {
         if (abort.signal.aborted) return
-        setNetwork({ metadata, places, basemap })
-        // A real, immediately inspectable default route, only for the Vellore snapshot.
+        setNetwork({ metadata, places })
+        // A real, immediately inspectable default route, on the validated Los Angeles snapshot.
         const location = (name: string) => {
           const p = places.find((x) => x.name === name)
           if (p) return { point: { lat: p.lat, lon: p.lon }, name }
         }
-        const pair = { origin: location('Shivam Hospital'), destination: location('Vellore Fort') }
-        if (metadata.region.includes('Vellore') && pair.origin && pair.destination) {
+        const pair = {
+          origin: location('Hollywood'),
+          destination: location('Los Angeles General Medical Center'),
+        }
+        if (metadata.region === 'Los Angeles, California' && pair.origin && pair.destination) {
           setLocations(pair)
           void run(pair, 'distance')
         } else setBusy(false)
@@ -163,6 +181,23 @@ export default function App() {
       })
     return () => abort.abort()
   }, [retry])
+  useEffect(() => {
+    if (!meta || meta.region !== 'Los Angeles, California') return
+    const abort = new AbortController()
+    Promise.all([
+      api<Results<Sensor>>('/sensors?limit=207', undefined, abort.signal),
+      api<Coverage>('/network/coverage', undefined, abort.signal),
+    ])
+      .then(([result, coverage]) => {
+        if (coverage.graph_version !== meta.graph_version || result.items.length !== coverage.sensors)
+          throw new Error('Incomplete sensor mapping. Rebuild the current snapshot.')
+        setTraffic({ sensors: result.items, coverage })
+      })
+      .catch((e) => {
+        if (!abort.signal.aborted) setTrafficError(errorText(e))
+      })
+    return () => abort.abort()
+  }, [meta])
   useEffect(() => {
     if (!visual || !route) return
     const abort = new AbortController()
@@ -191,6 +226,7 @@ export default function App() {
   function navigate(next: Page) {
     if (next === page) return
     setPage(next)
+    setSelected(undefined)
     select(undefined)
     activate(undefined)
     setError('')
@@ -199,6 +235,10 @@ export default function App() {
     setLayers((prev) => ({
       ...defaults,
       tiles: prev.tiles,
+      sensors: next === 'Traffic Sensor Explorer',
+      connections: next === 'Traffic Sensor Explorer',
+      monitored: next === 'Traffic Sensor Explorer',
+      route: next !== 'Traffic Sensor Explorer',
       roads: next === 'Road Network Explorer',
       junctions: next === 'Road Network Explorer',
     }))
@@ -234,6 +274,12 @@ export default function App() {
     />
   )
   const toggle = (k: keyof Layers) => setLayers((prev) => ({ ...prev, [k]: !prev[k] }))
+  function locateSensor(sensor: Sensor) {
+    if (!sensorView) navigate('Traffic Sensor Explorer')
+    setSelected({ ...sensor })
+    setLayers((prev) => ({ ...prev, sensors: true }))
+  }
+  const currentSensor = selectedSensor ?? traffic?.sensors[0]
   const folded = collapsed || full
   return (
     <div className={'shell' + (folded ? ' folded' : '') + (full ? ' full' : '')}>
@@ -242,7 +288,7 @@ export default function App() {
         <nav>
           {pages.map(([name, Icon], i) => (
             <div key={name}>
-              {(i === 0 || i === 4) && <div className="eyebrow">{i === 0 ? 'Workspace' : 'System'}</div>}
+              {(i === 0 || i === 5) && <div className="eyebrow">{i === 0 ? 'Workspace' : 'System'}</div>}
               <button
                 className={page === name ? 'selected' : ''}
                 aria-current={page === name ? 'page' : undefined}
@@ -290,7 +336,7 @@ export default function App() {
           {meta && (
             <span className="region">
               <MapPin size={16} />
-              {meta.region.replace(/, India$/, '')}
+              {meta.region}
             </span>
           )}
           <span className="status">
@@ -318,13 +364,18 @@ export default function App() {
               </>
             )}
           </div>
-        ) : !planner && !visual && !explorer ? (
+        ) : !planner && !visual && !explorer && !sensorView ? (
           <Information page={page} meta={network.metadata} navigate={navigate} />
         ) : (
           <div className="workspace">
             <NavigationMap
               {...network}
               {...locations}
+              sensors={traffic?.sensors ?? []}
+              selected={selectedSensor}
+              sensorView={sensorView}
+              overviewVersion={overviewVersion}
+              onSensor={locateSensor}
               route={route}
               focus={focus}
               trace={visual ? history : undefined}
@@ -336,6 +387,22 @@ export default function App() {
               prompt={planner && active ? 'Click the map to set your ' + active : undefined}
             />
             <aside className="panel" key={page}>
+              {sensorView &&
+                (traffic && currentSensor ? (
+                  <Sensors
+                    network={traffic}
+                    selected={currentSensor}
+                    onSensor={locateSensor}
+                    reset={() => {
+                      setSelected(undefined)
+                      resetOverview((v) => v + 1)
+                    }}
+                  >
+                    <History sensorId={currentSensor.sensor_id} />
+                  </Sensors>
+                ) : (
+                  <p className="panel-content">{trafficError || 'Loading METR-LA sensors…'}</p>
+                ))}
               {planner && (
                 <>
                   <section className="planner">

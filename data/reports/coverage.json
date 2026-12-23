@@ -1,0 +1,16 @@
+{
+  "graph_version": "e345a087f5a0452ca1ea4b2be51d8072",
+  "sensors": 207,
+  "matched": 199,
+  "ambiguous": 5,
+  "unresolved": 3,
+  "verified_directions": 0,
+  "monitored_edges": 180,
+  "unmonitored_edges": 69951,
+  "total_edges": 70131,
+  "monitored_length_m": 134233.36085604134,
+  "total_length_m": 10719794.381295182,
+  "edge_percent": 0.2566625315481028,
+  "length_percent": 1.2522008919337413,
+  "note": "Provisional matched directed edges only. Sensor directions unverified. Length is the sum of whole linked edges, not continuous measurement."
+}

@@ -9,6 +9,7 @@ export type Page =
   | 'Overview'
   | 'Live Navigation'
   | 'Road Network Explorer'
+  | 'Traffic Sensor Explorer'
   | 'Algorithm Visualizer'
   | 'System Architecture'
 export type Metadata = {
@@ -28,6 +29,7 @@ export type Junction = Point & {
   outgoing: number
 }
 export type Edge = {
+  monitored?: boolean | null
   source: number
   destination: number
   key: number
@@ -62,6 +64,9 @@ export type Trace = {
   steps: { settled: number; discovered: number[]; visited_nodes: number; edge_relaxations: number }[]
 }
 export type Layers = {
+  sensors: boolean
+  connections: boolean
+  monitored: boolean
   roads: boolean
   junctions: boolean
   arrows: boolean
@@ -76,3 +81,58 @@ export type MapData = {
   }[]
 }
 export type Results<T> = { items: T[]; total: number }
+
+export type MappingStatus = 'matched' | 'ambiguous' | 'unresolved'
+export type Sensor = {
+  sensor_id: string
+  latitude: number
+  longitude: number
+  status: MappingStatus
+  confidence: number
+  direction_status: 'unverified'
+  road_lon: number | null
+  road_lat: number | null
+  distance_m: number | null
+  source: number | null
+  destination: number | null
+  key: number | null
+  name: string
+  highway: string
+  ref: string
+  osmid: string
+  geometry: Edge['geometry'] | null
+  candidates: number
+  margin: number | null
+  neighbor_support: number | null
+  graph_version: string
+}
+export type Coverage = {
+  graph_version: string
+  sensors: number
+  matched: number
+  ambiguous: number
+  unresolved: number
+  monitored_edges: number
+  total_edges: number
+  unmonitored_edges: number
+  edge_percent: number
+  length_percent: number
+}
+export type TrafficNetwork = { sensors: Sensor[]; coverage: Coverage }
+
+export type Observation = {
+  local_time: string
+  timestamp: string | null
+  mph: number | null
+  kmh: number | null
+  missing: boolean
+  clock_gap: boolean
+}
+export type DayProfile = {
+  sensor_id: string
+  day: string
+  timezone: string
+  missing: number
+  samples: Observation[]
+  weekly: { weekday: string; observed: number; mean_mph: number | null }[]
+}

@@ -25,6 +25,10 @@ export function RoadInfo({ edge: e }: { edge: Edge }) {
           ['Edge key', e.key],
           ['OSM way', String(e.osmid ?? 'Unknown')],
           ['Class', e.highway],
+          [
+            'METR-LA',
+            e.monitored == null ? 'Unavailable' : e.monitored ? 'Provisional match' : 'Unmonitored',
+          ],
           ['Direction', e.oneway ? 'One-way' : 'Two-way'],
           ['Length', distance(e.length_meters)],
           [

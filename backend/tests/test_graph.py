@@ -46,19 +46,19 @@ def test_drive_filter_and_speeds():
 def test_osm_shape_points_are_not_junctions():
     from pathlib import Path
 
-    from app.config import Settings
+    from xml.etree import ElementTree as ET
+    from shapely.geometry import box
     from app.graph.graph_builder import build_network
 
-    graph, _, context, timestamp = build_network(
-        Path(__file__).with_name("vellore_way.osm"),
-        Settings(bbox=(79.13, 12.92, 79.14, 12.94)),
-    )
+    path=Path(__file__).with_name('la_way.osm')
+    graph=build_network(path,box(-118.54,34.17,-118.53,34.18))
     validate(graph)
-    assert timestamp and len(graph) == 2 and graph.number_of_edges() == 1
-    edge = graph[1079177840][9981598331][0]
-    assert edge["osmid"] == 93103957 and edge["oneway"]
-    assert len(edge["geometry"].coords) == 7
-    assert list(edge["geometry"].coords) == list(context["features"][0]["geometry"]["coordinates"])
+    assert len(graph)==2 and graph.number_of_edges()==1
+    edge=graph[295421038][295421045][0]
+    assert edge['osmid']==26960094 and edge['oneway']
+    root=ET.parse(path)
+    coords={n.get('id'):(float(n.get('lon')),float(n.get('lat'))) for n in root.findall('node')}
+    assert list(edge['geometry'].coords)==[coords[r.get('ref')] for r in root.findall('way/nd')]
 
 
 def test_invalid_snapshot_does_not_replace_working_files(storage):

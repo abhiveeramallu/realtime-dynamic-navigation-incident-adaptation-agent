@@ -47,6 +47,7 @@ class EdgeId(Model):
 
 
 class Edge(EdgeId):
+    monitored:bool|None=None
     osmid: int | list[int] | None
     name: str | None
     highway: str
@@ -69,6 +70,7 @@ class Metadata(Model):
     source: str
     download_date: str
     osm_timestamp: str | None
+    extracted_at: str | None = None
     graph_version: str
     node_count: int
     edge_count: int

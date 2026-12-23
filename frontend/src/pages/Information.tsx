@@ -15,7 +15,7 @@ export function Information({
     <section className="info-page">
       {page === 'Overview' ? (
         <>
-          <span className="eyebrow">ResQRoute · Phase 1</span>
+          <span className="eyebrow">ResQRoute · Los Angeles</span>
           <h1>Emergency route planning</h1>
           <p>
             Explore the road network of {meta.region}. Compare the shortest drive with an estimated
@@ -24,6 +24,9 @@ export function Information({
           <button className="primary" onClick={() => navigate('Live Navigation')}>
             Open navigation <ArrowRight size={17} />
           </button>
+          <h2>Historical traffic</h2>
+          <p>Inspect METR-LA freeway readings from March through June 2012. Matches to current roads are provisional. Replay never changes routing costs.</p>
+          <button className="primary" onClick={() => navigate('Traffic Sensor Explorer')}>Explore sensors <ArrowRight size={17} /></button>
           <h2>Road network snapshot</h2>
           <Facts
             rows={[
@@ -70,13 +73,18 @@ export function Information({
               'GeoJSON → Leaflet',
               'The API joins selected road geometries in order. Leaflet displays the exact path on the map.',
             ],
+            [
+              Database,
+              'METR-LA → Sensor Explorer',
+              'Sensor IDs link the archive to its own weighted graph. Projected geometry links each sensor to road candidates for review. Direction is unverified and replay stays separate from routing.',
+            ],
           ].map(([Icon, title, body], i) => (
             <div key={i} className="stage">
               <Icon />
               <div>
                 <h2>{String(title)}</h2>
                 <p>{String(body)}</p>
-                {i < 4 && <ArrowDown size={17} />}
+                {i < 5 && <ArrowDown size={17} />}
               </div>
             </div>
           ))}

@@ -3,7 +3,7 @@ from typing import Annotated
 import networkx as nx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from app.routing.route_geometry import describe
+
 from app.schemas.models import (
     Bounds,
     Edge,
@@ -69,12 +69,13 @@ def places(nav: Nav, q: str = "") -> list[Place]:
 
 
 @router.get("/network/map.geojson")
-def basemap(nav: Nav, request: Request) -> Response:
-    etag = f'"{nav.metadata.graph_version}"'
+def basemap(nav: Nav, request: Request, bbox:str|None=None, zoom: int=Query(10,ge=0,le=20)) -> Response:
+    region = boundary(bbox) if bbox else nav.metadata.bbox
+    etag = f'"{nav.metadata.graph_version}-{zoom}-{",".join(map(str,region))}"'
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304)
     return Response(
-        request.app.state.basemap,
+        request.app.state.basemap.render(region,zoom),
         media_type="application/geo+json",
         headers={"ETag": etag, "Cache-Control": "no-cache"},
     )
@@ -89,7 +90,7 @@ def nodes(nav: Nav, bbox: Viewport, limit: Limit = 2000) -> Nodes:
 @router.get("/network/edges")
 def edges(nav: Nav, bbox: Viewport, limit: Limit = 2500) -> Edges:
     ids, total = nav.index.query(bbox, True, limit)
-    return Edges(items=[describe(nav.graph, edge) for edge in ids], total=total)
+    return Edges(items=[nav.edge(edge) for edge in ids], total=total)
 
 
 @router.get("/network/nodes/{node_id}")
@@ -103,7 +104,7 @@ def node(node_id: int, nav: Nav) -> Node:
 def edge(source: int, destination: int, key: int, nav: Nav) -> Edge:
     if not nav.graph.has_edge(source, destination, key):
         raise HTTPException(404, "Directed edge not in this network")
-    return describe(nav.graph, (source, destination, key))
+    return nav.edge((source, destination, key))
 
 
 @router.post("/network/snap")

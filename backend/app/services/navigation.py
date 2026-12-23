@@ -10,11 +10,18 @@ from app.schemas.models import Route, RouteRequest, Trace
 
 class Navigation:
     def __init__(self, snapshot: Snapshot, max_snap_m: float, snapper: Snapper | None = None):
+        self.monitored: set[tuple[int,int,int]]|None=None
         self.snapshot = snapshot
         self.graph = snapshot.graph
         self.index = SpatialIndex(self.graph, max_snap_m)
         self.snapper = snapper or self.index
         self.metadata = snapshot.metadata.model_copy(update={"max_snap_m": max_snap_m})
+
+    def edge(self,key):
+        result=describe(self.graph,key)
+        if self.monitored is not None:
+            result.monitored=key in self.monitored
+        return result
 
     def calculate(self, request: RouteRequest, trace_limit: int = 0) -> Route | Trace:
         origin = self.snapper.snap(request.origin)
@@ -22,7 +29,7 @@ class Navigation:
         path = dijkstra(
             self.graph, origin.node_id, destination.node_id, Baseline(request.mode), trace_limit
         )
-        edges = [describe(self.graph, edge) for edge in path.edges]
+        edges = [self.edge(edge) for edge in path.edges]
         route = Route(
             route_id=uuid4().hex,
             mode=request.mode,
